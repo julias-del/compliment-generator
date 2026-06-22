@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- =========================================
+       META / DOCUMENT SETUP
+  ========================================== -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compliment Generator</title>
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Nunito:wght@500;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =========================================
+       1) CSS RESET
+    ========================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    img,
+    svg {
+      display: block;
+      max-width: 100%;
+    }
+
+    /* =========================================
+       2) DESIGN TOKENS / THEME
+    ========================================== */
+    :root {
+      --bg: #F8F9FA;
+      --surface: rgba(255, 255, 255, 0.84);
+      --surface-strong: rgba(255, 255, 255, 0.94);
+      --surface-soft: #fffaf7;
+      --text: #212529;
+      --muted: #6c757d;
+      --line: rgba(33, 37, 41, 0.08);
+
+      --accent: #FF6B6B;
+      --accent-2: #FFD166;
+      --accent-3: #ffb7c5;
+      --accent-dark: #e95a5a;
+      --success: #2a9d8f;
+      --danger: #d6456b;
+
+      --shadow-sm: 0 10px 24px rgba(0, 0, 0, 0.06);
+      --shadow-md: 0 18px 40px rgba(0, 0, 0, 0.10);
+      --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.14);
+
+      --radius-sm: 14px;
+      --radius-md: 20px;
+      --radius-lg: 28px;
+      --radius-pill: 999px;
+
+      --ease: 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      --max-width: 1160px;
+    }
+
+    /* =========================================
+       3) APP BACKGROUND / PAGE FRAME
+    ========================================== */
+    body {
+      font-family: "Lato", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 16%, rgba(255, 107, 107, 0.16), transparent 28%),
+        radial-gradient(circle at 88% 14%, rgba(255, 209, 102, 0.22), transparent 30%),
+        radial-gradient(circle at 50% 88%, rgba(255, 183, 197, 0.18), transparent 28%),
+        var(--bg);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .page-shell {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* =========================================
+       4) DECORATIVE FLOATING BLOBS
+    ========================================== */
+    .blob {
+      position: fixed;
+      border-radius: 999px;
+      filter: blur(42px);
+      pointer-events: none;
+      z-index: 0;
+      animation: floatBlob 11s ease-in-out infinite;
+      opacity: 0.95;
+    }
+
+    .blob-1 {
+      width: 260px;
+      height: 260px;
+      top: 4%;
+      left: 4%;
+      background: rgba(255, 107, 107, 0.24);
+    }
+
+    .blob-2 {
+      width: 300px;
+      height: 300px;
+      top: 10%;
+      right: 4%;
+      background: rgba(255, 209, 102, 0.20);
+      animation-delay: 1.2s;
+    }
+
+    .blob-3 {
+      width: 220px;
+      height: 220px;
+      bottom: 8%;
+      left: 12%;
+      background: rgba(255, 183, 197, 0.22);
+      animation-delay: 0.4s;
+    }
+
+    .blob-4 {
+      width: 210px;
+      height: 210px;
+      bottom: 10%;
+      right: 10%;
+      background: rgba(255, 209, 102, 0.16);
+      animation-delay: 2.1s;
+    }
+
+    @keyframes floatBlob {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      50% {
+        transform: translate3d(8px, -14px, 0) scale(1.04);
+      }
+    }
+
+    /* =========================================
+       5) MAIN APP LAYOUT
+    ========================================== */
+    .app {
+      width: 100%;
+      max-width: var(--max-width);
+      position: relative;
+      z-index: 2;
+    }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    /* =========================================
+       6) GLASS CARDS
+    ========================================== */
+    .panel {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.30),
+        rgba(255, 255, 255, 0.06)
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .panel-inner {
+      position: relative;
+      z-index: 1;
+      padding: 28px;
+    }
+
+    /* =========================================
+       7) LEFT PANEL / GENERATOR
+    ========================================== */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(33, 37, 41, 0.06);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .title {
+      font-family: "Nunito", sans-serif;
+      font-size: clamp(2.2rem, 4vw, 3.4rem);
+      line-height: 1.03;
+      letter-spacing: -0.04em;
+      margin-bottom: 12px;
+      max-width: 12ch;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 1rem;
+      max-width: 58ch;
+      margin-bottom: 24px;
+    }
+
+    /* =========================================
+       8) FILTER CHIPS
+    ========================================== */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .filter-chip {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.76);
+      color: var(--text);
+      border-radius: var(--radius-pill);
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition:
+        transform var(--ease),
+        box-shadow var(--ease),
+        background-color var(--ease),
+        color var(--ease),
+        border-color var(--ease);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+    }
+
+    .filter-chip:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.07);
+    }
+
+    .filter-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 14px 28px rgba(255, 107, 107, 0.24);
+    }
+
+    /* =========================================
+       9) COMPLIMENT CARD
+    ========================================== */
+    .compliment-shell {
+      position: relative;
+      border-radius: 26px;
+      padding: 1px;
+      background:
+        linear-gradient(
+          135deg,
+          rgba(255, 107, 107, 0.30),
+          rgba(255, 209, 102, 0.26),
+          rgba(255, 255, 255, 0.7)
+        );
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .compliment-box {
+      position: relative;
+      border-radius: 25px;
+      background: rgba(255, 250, 247, 0.94);
+      min-height: 270px;
+      padding: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .compliment-box::before,
+    .compliment-box::after {
+      content: "✦";
+      position: absolute;
+      color: rgba(255, 107, 107, 0.18);
+      font-size: 1.5rem;
+      animation: twinkle 4s ease-in-out infinite;
+    }
+
+    .compliment-box::before {
+      top: 20px;
+      left: 24px;
+    }
+
+    .compliment-box::after {
+      bottom: 20px;
+      right: 24px;
+      animation-delay: 1.2s;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.7; }
+      50% { transform: scale(1.12) rotate(10deg); opacity: 1; }
+    }
+
+    .compliment {
+      font-family: "Nunito", sans-serif;
+      font-size: clamp(1.45rem, 2vw, 1.95rem);
+      line-height: 1.55;
+      font-weight: 800;
+      max-width: 24ch;
+      letter-spacing: -0.01em;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition:
+        opacity 280ms ease,
+        transform 280ms ease,
+        filter 280ms ease;
+      will-change: transform, opacity;
+    }
+
+    .compliment.is-changing {
+      opacity: 0;
+      transform: translateY(12px) scale(0.985);
+      filter: blur(1px);
+    }
+
+    /* =========================================
+       10) META / STATUS ROW
+    ========================================== */
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.76);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 800;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.04);
+    }
+
+    .meta-chip strong {
+      color: var(--text);
+    }
+
+    .meta-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================
+       11) BUTTONS
+    ========================================== */
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      font-family: "Lato", sans-serif;
+      font-weight: 900;
+      font-size: 0.98rem;
+      transition:
+        transform var(--ease),
+        box-shadow var(--ease),
+        background-color var(--ease),
+        color var(--ease),
+        border-color var(--ease),
+        opacity var(--ease);
+      padding: 15px 18px;
+      min-height: 52px;
+      position: relative;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn::after {
+      content: "";
+      position: absolute;
+      inset: auto;
+      width: 0;
+      height: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      opacity: 0;
+      transition: width 420ms ease, height 420ms ease, opacity 420ms ease;
+    }
+
+    .btn:active::after {
+      width: 240px;
+      height: 240px;
+      opacity: 1;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn:focus-visible,
+    .icon-btn:focus-visible,
+    .filter-chip:focus-visible,
+    .favorite-remove:focus-visible,
+    .drawer-toggle:focus-visible,
+    .drawer-close:focus-visible {
+      outline: 3px solid rgba(255, 107, 107, 0.25);
+      outline-offset: 3px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 16px 30px rgba(255, 107, 107, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-2);
+      color: var(--text);
+      box-shadow: 0 18px 34px rgba(255, 209, 102, 0.28);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.84);
+      color: var(--text);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+      min-width: 164px;
+    }
+
+    .btn-secondary:hover {
+      box-shadow: 0 16px 28px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-secondary.saved {
+      background: rgba(255, 93, 143, 0.12);
+      color: #b43b67;
+      border-color: rgba(255, 93, 143, 0.22);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 54px;
+      padding: 15px 16px;
+      background: rgba(255, 255, 255, 0.84);
+      color: var(--text);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .icon-btn:hover {
+      box-shadow: 0 16px 28px rgba(0, 0, 0, 0.08);
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================
+       12) RIGHT SIDEBAR / STATS PANEL
+    ========================================== */
+    .side-stack {
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 20px;
+      height: 100%;
+    }
+
+    .mini-panel {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 24px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .mini-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.30),
+        rgba(255, 255, 255, 0.06)
+      );
+      pointer-events: none;
+    }
+
+    .mini-panel-inner {
+      position: relative;
+      z-index: 1;
+      padding: 24px;
+    }
+
+    .section-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--ease), box-shadow var(--ease);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 28px rgba(0, 0, 0, 0.08);
+    }
+
+    .stat-value {
+      font-family: "Nunito", sans-serif;
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-label {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.4;
+      font-weight: 700;
+    }
+
+    .mood-summary {
+      display: grid;
+      gap: 10px;
+    }
+
+    .mood-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mood-row span {
+      font-weight: 800;
+    }
+
+    .mood-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 38px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 107, 107, 0.12);
+      color: var(--accent-dark);
+      font-size: 0.88rem;
+      font-weight: 900;
+    }
+
+    .hint-card {
+      display: grid;
+      gap: 12px;
+      align-content: start;
+      height: 100%;
+    }
+
+    .hint-card h2 {
+      font-family: "Nunito", sans-serif;
+      font-size: 1.25rem;
+      line-height: 1.2;
+    }
+
+    .hint-card p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.98rem;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .feature-list li::before {
+      content: "✦";
+      color: var(--accent);
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================
+       13) MOBILE TOP UTILITY BAR
+    ========================================== */
+    .mobile-utility {
+      display: none;
+      margin-bottom: 16px;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mobile-summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .mobile-summary strong {
+      color: var(--text);
+    }
+
+    .drawer-toggle {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-weight: 900;
+      box-shadow: 0 14px 28px rgba(255, 107, 107, 0.24);
+      cursor: pointer;
+      transition: transform var(--ease), box-shadow var(--ease), background-color var(--ease);
+    }
+
+    .drawer-toggle:hover {
+      transform: translateY(-2px);
+      background: var(--accent-2);
+      color: var(--text);
+      box-shadow: 0 18px 34px rgba(255, 209, 102, 0.24);
+    }
+
+    /* =========================================
+       14) FAVORITES DRAWER
+    ========================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 24, 28, 0.34);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity var(--ease), visibility var(--ease);
+      z-index: 50;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .favorites-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100dvh;
+      width: min(420px, 100%);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-left: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: -24px 0 60px rgba(0, 0, 0, 0.16);
+      transform: translateX(100%);
+      transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .favorites-drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 20px 16px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.68);
+    }
+
+    .drawer-title-wrap {
+      display: grid;
+      gap: 4px;
+    }
+
+    .drawer-title {
+      font-family: "Nunito", sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .drawer-subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .drawer-close {
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid var(--line);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform var(--ease), box-shadow var(--ease), background-color var(--ease);
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+      font-size: 1.2rem;
+      font-weight: 900;
+    }
+
+    .drawer-close:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 28px rgba(0, 0, 0, 0.08);
+    }
+
+    .drawer-body {
+      padding: 18px 20px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .drawer-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .drawer-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .drawer-chip strong {
+      color: var(--text);
+    }
+
+    .favorites-empty {
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px dashed rgba(33, 37, 41, 0.12);
+      border-radius: 20px;
+      padding: 18px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.96rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .favorites-list {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+    }
+
+    .favorite-item {
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--ease), box-shadow var(--ease), border-color var(--ease);
+    }
+
+    .favorite-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 28px rgba(0, 0, 0, 0.08);
+      border-color: rgba(255, 107, 107, 0.18);
+    }
+
+    .favorite-content {
+      display: grid;
+      gap: 10px;
+    }
+
+    .favorite-text {
+      font-family: "Nunito", sans-serif;
+      font-size: 1rem;
+      line-height: 1.6;
+      font-weight: 800;
+    }
+
+    .favorite-mood {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255, 107, 107, 0.10);
+      color: var(--accent-dark);
+      font-size: 0.82rem;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      text-transform: capitalize;
+    }
+
+    .favorite-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .favorite-action-btn,
+    .favorite-remove {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.88);
+      cursor: pointer;
+      color: var(--text);
+      transition: transform var(--ease), box-shadow var(--ease), color var(--ease), background-color var(--ease);
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .favorite-action-btn:hover,
+    .favorite-remove:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 28px rgba(0, 0, 0, 0.08);
+    }
+
+    .favorite-remove:hover {
+      color: var(--danger);
+      background: rgba(214, 69, 107, 0.06);
+    }
+
+    .favorite-action-btn:hover {
+      color: var(--success);
+      background: rgba(42, 157, 143, 0.06);
+    }
+
+    .drawer-footer {
+      padding: 16px 20px 20px;
+      border-top: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.68);
+      display: grid;
+      gap: 12px;
+    }
+
+    .drawer-footer .btn {
+      width: 100%;
+    }
+
+    /* =========================================
+       15) TOAST
+    ========================================== */
+    .toast-region {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 70;
+      display: grid;
+      gap: 10px;
+      width: min(360px, calc(100vw - 32px));
+    }
+
+    .toast {
+      background: rgba(33, 37, 41, 0.94);
+      color: #fff;
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      opacity: 0;
+      transform: translateY(16px) scale(0.98);
+      animation: toastIn 360ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    .toast.success {
+      background: rgba(34, 54, 49, 0.96);
+    }
+
+    .toast.error {
+      background: rgba(80, 34, 46, 0.96);
+    }
+
+    .toast-icon {
+      font-size: 1.1rem;
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+
+    .toast-content {
+      display: grid;
+      gap: 4px;
+      line-height: 1.45;
+    }
+
+    .toast-title {
+      font-weight: 900;
+      font-size: 0.95rem;
+    }
+
+    .toast-message {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    @keyframes toastIn {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes toastOut {
+      to {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+    }
+
+    .toast.is-exiting {
+      animation: toastOut 260ms ease forwards;
+    }
+
+    /* =========================================
+       16) RESPONSIVE BREAKPOINTS
+    ========================================== */
+    @media (max-width: 1024px) {
+      .app-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .side-stack {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: auto;
+      }
+
+      .hint-card {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page-shell {
+        padding: 16px;
+        align-items: stretch;
+      }
+
+      .app {
+        display: grid;
+        align-content: start;
+      }
+
+      .mobile-utility {
+        display: flex;
+      }
+
+      .side-stack {
+        display: none;
+      }
+
+      .panel-inner {
+        padding: 22px;
+      }
+
+      .title {
+        max-width: 13ch;
+      }
+
+      .compliment-box {
+        min-height: 240px;
+        padding: 26px 22px;
+      }
+
+      .actions {
+        grid-template-columns: 1fr;
+      }
+
+      .btn-secondary,
+      .icon-btn {
+        width: 100%;
+      }
+
+      .meta-row {
+        align-items: stretch;
+      }
+
+      .meta-actions {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .page-shell {
+        padding: 12px;
+      }
+
+      .panel {
+        border-radius: 24px;
+      }
+
+      .panel-inner {
+        padding: 18px;
+      }
+
+      .eyebrow {
+        font-size: 0.76rem;
+        padding: 7px 10px;
+      }
+
+      .title {
+        font-size: 2rem;
+      }
+
+      .subtitle {
+        font-size: 0.95rem;
+      }
+
+      .filters {
+        gap: 8px;
+      }
+
+      .filter-chip {
+        padding: 9px 12px;
+        font-size: 0.86rem;
+      }
+
+      .compliment-box {
+        min-height: 210px;
+        padding: 22px 18px;
+      }
+
+      .compliment {
+        font-size: 1.25rem;
+      }
+
+      .meta-chip {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .mobile-summary {
+        font-size: 0.86rem;
+        padding: 9px 12px;
+      }
+
+      .drawer-header,
+      .drawer-body,
+      .drawer-footer {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .favorite-item {
+        grid-template-columns: 1fr;
+      }
+
+      .favorite-actions {
+        flex-direction: row;
+        justify-content: flex-start;
+      }
+
+      .toast-region {
+        right: 12px;
+        bottom: 12px;
+        width: calc(100vw - 24px);
+      }
+    }
+
+    /* =========================================
+       17) ACCESSIBILITY / REDUCED MOTION
+    ========================================== */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================
+       DECORATIVE BACKGROUND BLOBS
+  ========================================== -->
+  <div class="blob blob-1" aria-hidden="true"></div>
+  <div class="blob blob-2" aria-hidden="true"></div>
+  <div class="blob blob-3" aria-hidden="true"></div>
+  <div class="blob blob-4" aria-hidden="true"></div>
+
+  <!-- =========================================
+       PAGE SHELL
+  ========================================== -->
+  <div class="page-shell">
+    <main class="app">
+      <!-- Mobile utility bar -->
+      <div class="mobile-utility">
+        <div class="mobile-summary">
+          Saved <strong id="mobileFavoritesCount">0</strong>
+        </div>
+
+        <button id="openDrawerBtnMobile" class="drawer-toggle" type="button" aria-controls="favoritesDrawer" aria-expanded="false">
+          View Favorites
+        </button>
+      </div>
+
+      <div class="app-grid">
+        <!-- =========================================
+             LEFT PANEL: MAIN GENERATOR
+        ========================================== -->
+        <section class="panel" aria-labelledby="app-title">
+          <div class="panel-inner">
+            <div class="eyebrow">✨ Compliment Generator</div>
+
+            <h1 id="app-title" class="title">A little encouragement, on demand.</h1>
+
+            <p class="subtitle">
+              Choose a mood, generate a fresh compliment, save your favorites, and keep a small collection of reminders that feel good to come back to.
+            </p>
+
+            <!-- Mood filters -->
+            <div class="filters" role="group" aria-label="Choose compliment mood">
+              <button class="filter-chip active" data-mood="all" type="button">All</button>
+              <button class="filter-chip" data-mood="encouraging" type="button">Encouraging</button>
+              <button class="filter-chip" data-mood="funny" type="button">Funny</button>
+              <button class="filter-chip" data-mood="confidence" type="button">Confidence</button>
+              <button class="filter-chip" data-mood="productivity" type="button">Productivity</button>
+            </div>
+
+            <!-- Compliment display -->
+            <div class="compliment-shell">
+              <div class="compliment-box">
+                <p id="compliment" class="compliment" aria-live="polite">
+                  Click below for a compliment that feels like a tiny pep talk.
+                </p>
+              </div>
+            </div>
+
+            <!-- Meta row -->
+            <div class="meta-row">
+              <div class="meta-chip">
+                Current mood: <strong id="currentMoodLabel">All</strong>
+              </div>
+
+              <div class="meta-actions">
+                <div class="meta-chip">
+                  Saved: <strong id="favoritesCount">0</strong>
+                </div>
+
+                <button
+                  id="openDrawerBtnDesktop"
+                  class="icon-btn"
+                  type="button"
+                  aria-controls="favoritesDrawer"
+                  aria-expanded="false"
+                  title="Open favorites drawer"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 21s-6.716-4.334-9.193-8.28C1.262 10.218 2.145 6.5 5.69 5.3c2.012-.681 4.234.03 5.41 1.76 1.177-1.73 3.399-2.441 5.41-1.76 3.546 1.2 4.429 4.918 2.883 7.42C18.716 16.666 12 21 12 21Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="actions">
+              <button id="generateBtn" class="btn btn-primary" type="button">
+                Get a New Compliment
+              </button>
+
+              <button id="saveBtn" class="btn btn-secondary" type="button">
+                ♡ Save Favorite
+              </button>
+
+              <button id="copyBtn" class="btn icon-btn" type="button" title="Copy compliment">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M9 9.75A2.25 2.25 0 0 1 11.25 7.5h6A2.25 2.25 0 0 1 19.5 9.75v8.25a2.25 2.25 0 0 1-2.25 2.25h-6A2.25 2.25 0 0 1 9 18V9.75Z" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M14.25 7.5V6A2.25 2.25 0 0 0 12 3.75H6A2.25 2.25 0 0 0 3.75 6v8.25A2.25 2.25 0 0 0 6 16.5h1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================
+             RIGHT PANEL: STATS / INFO
+        ========================================== -->
+        <aside class="side-stack" aria-label="Project stats and app info">
+          <section class="mini-panel">
+            <div class="mini-panel-inner">
+              <p class="section-label">Snapshot</p>
+
+              <div class="stat-grid">
+                <article class="stat-card">
+                  <div id="generatedCount" class="stat-value">0</div>
+                  <p class="stat-label">Compliments generated</p>
+                </article>
+
+                <article class="stat-card">
+                  <div id="savedCountStat" class="stat-value">0</div>
+                  <p class="stat-label">Favorites saved</p>
+                </article>
+
+                <article class="stat-card">
+                  <div id="historyCount" class="stat-value">0</div>
+                  <p class="stat-label">Compliments in history</p>
+                </article>
+
+                <article class="stat-card">
+                  <div id="currentMoodStat" class="stat-value">All</div>
+                  <p class="stat-label">Active mood</p>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <section class="mini-panel">
+            <div class="mini-panel-inner">
+              <p class="section-label">Mood Library</p>
+
+              <div class="mood-summary">
+                <div class="mood-row">
+                  <span>Encouraging</span>
+                  <div class="mood-pill">20</div>
+                </div>
+                <div class="mood-row">
+                  <span>Funny</span>
+                  <div class="mood-pill">20</div>
+                </div>
+                <div class="mood-row">
+                  <span>Confidence</span>
+                  <div class="mood-pill">20</div>
+                </div>
+                <div class="mood-row">
+                  <span>Productivity</span>
+                  <div class="mood-pill">20</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="mini-panel">
+            <div class="mini-panel-inner hint-card">
+              <p class="section-label">What’s included</p>
+              <h2>Built like a polished micro-app, not just a random quote generator.</h2>
+              <p>
+                This version includes favorites, persistence, clipboard actions, micro-interactions, a premium mobile layout, and a slide-in drawer to make it feel more portfolio-ready.
+              </p>
+
+              <ul class="feature-list">
+                <li>80 unique compliments across 4 moods</li>
+                <li>Favorites saved with localStorage</li>
+                <li>Copy-to-clipboard and toast feedback</li>
+                <li>Animated transitions and glassmorphism UI</li>
+                <li>Responsive mobile-first layout with a dedicated favorites drawer</li>
+              </ul>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- =========================================
+       FAVORITES DRAWER
+  ========================================== -->
+  <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+
+  <aside
+    id="favoritesDrawer"
+    class="favorites-drawer"
+    aria-labelledby="favoritesDrawerTitle"
+    aria-hidden="true"
+    tabindex="-1"
+  >
+    <div class="drawer-header">
+      <div class="drawer-title-wrap">
+        <h2 id="favoritesDrawerTitle" class="drawer-title">Saved Favorites</h2>
+        <p class="drawer-subtitle">
+          Your favorite compliments live here — saved automatically in your browser.
+        </p>
+      </div>
+
+      <button id="closeDrawerBtn" class="drawer-close" type="button" aria-label="Close favorites drawer">
+        ✕
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="drawer-meta">
+        <div class="drawer-chip">Saved <strong id="drawerFavoritesCount">0</strong></div>
+        <div class="drawer-chip">Current mood <strong id="drawerCurrentMood">All</strong></div>
+      </div>
+
+      <p id="favoritesEmpty" class="favorites-empty">
+        No favorites saved yet — find one you love and save it here.
+      </p>
+
+      <ul id="favoritesList" class="favorites-list" aria-live="polite"></ul>
+    </div>
+
+    <div class="drawer-footer">
+      <button id="clearFavoritesBtn" class="btn btn-secondary" type="button">
+        Clear All Favorites
+      </button>
+    </div>
+  </aside>
+
+  <!-- =========================================
+       TOAST REGION
+  ========================================== -->
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    /* =========================================
+       1) APP DATA
+       80 compliments total (20 per mood)
+    ========================================== */
+    const complimentData = [
+      // Encouraging (20)
+      { mood: "encouraging", text: "You’re doing better than you think, even on the days that feel messy." },
+      { mood: "encouraging", text: "You’ve made it through hard things before, and that strength is still in you." },
+      { mood: "encouraging", text: "Your effort matters, even when progress feels quiet." },
+      { mood: "encouraging", text: "You have a way of showing up with more resilience than you give yourself credit for." },
+      { mood: "encouraging", text: "Even when you’re tired, you still manage to carry so much with grace." },
+      { mood: "encouraging", text: "You don’t need to have everything figured out to be moving in the right direction." },
+      { mood: "encouraging", text: "The fact that you keep trying says a lot about your strength." },
+      { mood: "encouraging", text: "You’re allowed to be proud of small wins—they count more than you know." },
+      { mood: "encouraging", text: "You bring a steady kind of hope to the people around you." },
+      { mood: "encouraging", text: "You’ve already survived days you thought you couldn’t handle." },
+      { mood: "encouraging", text: "You are growing, even if it doesn’t always feel obvious yet." },
+      { mood: "encouraging", text: "Your kindness toward yourself matters just as much as your kindness toward others." },
+      { mood: "encouraging", text: "You are allowed to rest without earning it first." },
+      { mood: "encouraging", text: "There is something really brave about the way you keep showing up." },
+      { mood: "encouraging", text: "You are not behind—you’re building something at your own pace." },
+      { mood: "encouraging", text: "Your progress doesn’t have to be loud to be meaningful." },
+      { mood: "encouraging", text: "You’ve handled so much already, and that says a lot about what you’re capable of." },
+      { mood: "encouraging", text: "There’s a softness and strength in you that deserves to be recognized." },
+      { mood: "encouraging", text: "You’re allowed to take up space, ask for help, and still be strong." },
+      { mood: "encouraging", text: "The way you keep going, even quietly, is incredibly admirable." },
+
+      // Funny (20)
+      { mood: "funny", text: "You’re basically a limited-edition human with excellent taste and suspiciously good vibes." },
+      { mood: "funny", text: "If charm were a competitive sport, you’d already have a sponsorship deal." },
+      { mood: "funny", text: "You’re proof that main-character energy can also be incredibly nice." },
+      { mood: "funny", text: "Some people bring snacks to the party. You bring the entire mood." },
+      { mood: "funny", text: "You have the kind of personality that could make even a Monday feel negotiable." },
+      { mood: "funny", text: "You’re like a human serotonin boost, but cuter." },
+      { mood: "funny", text: "If good vibes had a spokesperson, it would absolutely be you." },
+      { mood: "funny", text: "You somehow manage to be both iconic and approachable, which feels unfair to the rest of us." },
+      { mood: "funny", text: "You could probably win an argument with a mirror and still make it like you." },
+      { mood: "funny", text: "You radiate the kind of energy that makes people check if you secretly have a podcast." },
+      { mood: "funny", text: "You’re the human version of finding fries at the bottom of the bag." },
+      { mood: "funny", text: "You have elite-level ‘accidentally becoming everyone’s favorite person’ energy." },
+      { mood: "funny", text: "You’re so likable it almost feels like a strategy." },
+      { mood: "funny", text: "If confidence and good hair had a child, it would probably be your vibe." },
+      { mood: "funny", text: "You’re giving ‘walks into a room and suddenly there’s background music’ energy." },
+      { mood: "funny", text: "You have the rare gift of being both deeply impressive and extremely meme-able." },
+      { mood: "funny", text: "You’re like the group chat’s favorite notification." },
+      { mood: "funny", text: "Honestly, your personality deserves its own fan club and branded merch." },
+      { mood: "funny", text: "You bring the exact energy of someone who always finds the best snack table at an event." },
+      { mood: "funny", text: "You’re operating at a level of delightful that should probably require a permit." },
+
+      // Confidence (20)
+      { mood: "confidence", text: "You have the kind of presence that makes people pay attention in the best way." },
+      { mood: "confidence", text: "Your perspective is valuable, and the room is better when you use your voice." },
+      { mood: "confidence", text: "You carry yourself with a kind of spark that people remember." },
+      { mood: "confidence", text: "There’s something really powerful about the way you trust your instincts." },
+      { mood: "confidence", text: "You don’t need to shrink yourself to make other people comfortable." },
+      { mood: "confidence", text: "The way you show up feels grounded, intentional, and strong." },
+      { mood: "confidence", text: "You have a presence that feels both calm and commanding." },
+      { mood: "confidence", text: "You bring a kind of certainty that makes people feel like things are possible." },
+      { mood: "confidence", text: "There’s a reason people remember what you say—you speak with purpose." },
+      { mood: "confidence", text: "You have every right to trust the work you’ve put in and the person you’ve become." },
+      { mood: "confidence", text: "You make confidence look thoughtful instead of loud, and that’s a strength." },
+      { mood: "confidence", text: "There’s something magnetic about someone who knows who they are." },
+      { mood: "confidence", text: "You bring a quiet authority that people naturally respect." },
+      { mood: "confidence", text: "You’ve earned the right to take yourself seriously." },
+      { mood: "confidence", text: "You are allowed to be proud of your talent without apologizing for it." },
+      { mood: "confidence", text: "Your voice matters, and it carries more weight than you realize." },
+      { mood: "confidence", text: "You have the kind of self-awareness that turns into real strength." },
+      { mood: "confidence", text: "You look like someone who can handle the room—and honestly, you can." },
+      { mood: "confidence", text: "There’s power in the way you move through the world with intention." },
+      { mood: "confidence", text: "You don’t need permission to own how capable you are." },
+
+      // Productivity (20)
+      { mood: "productivity", text: "You make progress look steady, intentional, and quietly impressive." },
+      { mood: "productivity", text: "The care you put into your work shows in ways people absolutely notice." },
+      { mood: "productivity", text: "You have a gift for turning ideas into something real." },
+      { mood: "productivity", text: "Your consistency is one of your most underrated strengths." },
+      { mood: "productivity", text: "You bring structure to chaos in a way that makes everything feel more possible." },
+      { mood: "productivity", text: "The way you follow through is genuinely impressive." },
+      { mood: "productivity", text: "You know how to keep moving without losing sight of what matters." },
+      { mood: "productivity", text: "Your focus has a way of making big goals feel manageable." },
+      { mood: "productivity", text: "You put real intention behind your work, and it shows." },
+      { mood: "productivity", text: "You have a strong ability to make momentum out of ordinary days." },
+      { mood: "productivity", text: "You’re the kind of person who gets things done without making it look chaotic." },
+      { mood: "productivity", text: "Your work ethic feels both disciplined and thoughtful." },
+      { mood: "productivity", text: "You’re really good at turning overwhelm into action." },
+      { mood: "productivity", text: "The systems you build for yourself are a reflection of how capable you are." },
+      { mood: "productivity", text: "You have a way of making even small steps feel purposeful." },
+      { mood: "productivity", text: "Your ability to keep showing up for your goals is a big deal." },
+      { mood: "productivity", text: "You make thoughtful progress, and that’s often more powerful than fast progress." },
+      { mood: "productivity", text: "You have a strong sense of follow-through, and that’s not something everyone has." },
+      { mood: "productivity", text: "You know how to take an idea and give it momentum." },
+      { mood: "productivity", text: "You bring care, clarity, and commitment to the things you work on." }
+    ];
+
+    /* =========================================
+       2) STORAGE KEYS
+    ========================================== */
+    const STORAGE_KEYS = {
+      favorites: "compliment-generator-favorites",
+      generatedCount: "compliment-generator-generated-count",
+      history: "compliment-generator-history"
+    };
+
+    /* =========================================
+       3) DOM REFERENCES
+    ========================================== */
+    const complimentEl = document.getElementById("compliment");
+    const generateBtn = document.getElementById("generateBtn");
+    const saveBtn = document.getElementById("saveBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const filterButtons = document.querySelectorAll(".filter-chip");
+
+    const currentMoodLabel = document.getElementById("currentMoodLabel");
+    const favoritesCountEl = document.getElementById("favoritesCount");
+    const mobileFavoritesCountEl = document.getElementById("mobileFavoritesCount");
+    const drawerFavoritesCountEl = document.getElementById("drawerFavoritesCount");
+    const drawerCurrentMoodEl = document.getElementById("drawerCurrentMood");
+
+    const favoritesList = document.getElementById("favoritesList");
+    const favoritesEmpty = document.getElementById("favoritesEmpty");
+    const clearFavoritesBtn = document.getElementById("clearFavoritesBtn");
+
+    const openDrawerBtnDesktop = document.getElementById("openDrawerBtnDesktop");
+    const openDrawerBtnMobile = document.getElementById("openDrawerBtnMobile");
+    const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+    const favoritesDrawer = document.getElementById("favoritesDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+
+    const generatedCountEl = document.getElementById("generatedCount");
+    const savedCountStatEl = document.getElementById("savedCountStat");
+    const historyCountEl = document.getElementById("historyCount");
+    const currentMoodStatEl = document.getElementById("currentMoodStat");
+
+    const toastRegion = document.getElementById("toastRegion");
+
+    /* =========================================
+       4) APP STATE
+    ========================================== */
+    const appState = {
+      currentMood: "all",
+      currentCompliment: null, // { mood, text }
+      previousComplimentText: "",
+      favorites: [],
+      generatedCount: 0,
+      history: [],
+      drawerOpen: false
+    };
+
+    /* =========================================
+       5) STORAGE HELPERS
+    ========================================== */
+    function loadFromStorage() {
+      try {
+        const savedFavorites = JSON.parse(localStorage.getItem(STORAGE_KEYS.favorites)) || [];
+        const generatedCount = Number(localStorage.getItem(STORAGE_KEYS.generatedCount)) || 0;
+        const history = JSON.parse(localStorage.getItem(STORAGE_KEYS.history)) || [];
+
+        if (Array.isArray(savedFavorites)) {
+          appState.favorites = savedFavorites;
+        }
+
+        appState.generatedCount = generatedCount;
+        appState.history = Array.isArray(history) ? history : [];
+      } catch (error) {
+        console.error("Error loading saved data:", error);
+      }
+    }
+
+    function saveFavoritesToStorage() {
+      localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(appState.favorites));
+    }
+
+    function saveGeneratedCountToStorage() {
+      localStorage.setItem(STORAGE_KEYS.generatedCount, String(appState.generatedCount));
+    }
+
+    function saveHistoryToStorage() {
+      localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(appState.history));
+    }
+
+    /* =========================================
+       6) UTILITY HELPERS
+    ========================================== */
+    function formatMoodLabel(mood) {
+      if (mood === "all") return "All";
+      return mood.charAt(0).toUpperCase() + mood.slice(1);
+    }
+
+    function getFilteredCompliments() {
+      if (appState.currentMood === "all") return complimentData;
+      return complimentData.filter(item => item.mood === appState.currentMood);
+    }
+
+    function isRealCompliment(item) {
+      return item && typeof item.text === "string" && item.text.trim().length > 0;
+    }
+
+    function isCurrentComplimentSaved() {
+      if (!isRealCompliment(appState.currentCompliment)) return false;
+      return appState.favorites.some(
+        favorite => favorite.text === appState.currentCompliment.text
+      );
+    }
+
+    function createUniqueId() {
+      return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    }
+
+    /* =========================================
+       7) TOAST SYSTEM
+    ========================================== */
+    function showToast({
+      title = "Done",
+      message = "",
+      type = "default",
+      duration = 2600
+    } = {}) {
+      const toast = document.createElement("div");
+      toast.className = `toast ${type === "success" ? "success" : ""} ${type === "error" ? "error" : ""}`;
+
+      const icon = document.createElement("div");
+      icon.className = "toast-icon";
+      icon.textContent =
+        type === "success" ? "✓" :
+        type === "error" ? "!" :
+        "✦";
+
+      const content = document.createElement("div");
+      content.className = "toast-content";
+
+      const toastTitle = document.createElement("div");
+      toastTitle.className = "toast-title";
+      toastTitle.textContent = title;
+
+      const toastMessage = document.createElement("div");
+      toastMessage.className = "toast-message";
+      toastMessage.textContent = message;
+
+      content.appendChild(toastTitle);
+      if (message) content.appendChild(toastMessage);
+
+      toast.appendChild(icon);
+      toast.appendChild(content);
+      toastRegion.appendChild(toast);
+
+      window.setTimeout(() => {
+        toast.classList.add("is-exiting");
+        window.setTimeout(() => {
+          toast.remove();
+        }, 260);
+      }, duration);
+    }
+
+    /* =========================================
+       8) DRAWER CONTROLS
+    ========================================== */
+    function openDrawer() {
+      appState.drawerOpen = true;
+      favoritesDrawer.classList.add("is-open");
+      drawerBackdrop.classList.add("is-open");
+      drawerBackdrop.hidden = false;
+
+      favoritesDrawer.setAttribute("aria-hidden", "false");
+      openDrawerBtnDesktop.setAttribute("aria-expanded", "true");
+      openDrawerBtnMobile.setAttribute("aria-expanded", "true");
+
+      document.body.style.overflow = "hidden";
+
+      // Focus drawer for accessibility
+      setTimeout(() => {
+        favoritesDrawer.focus();
+      }, 50);
+    }
+
+    function closeDrawer() {
+      appState.drawerOpen = false;
+      favoritesDrawer.classList.remove("is-open");
+      drawerBackdrop.classList.remove("is-open");
+
+      favoritesDrawer.setAttribute("aria-hidden", "true");
+      openDrawerBtnDesktop.setAttribute("aria-expanded", "false");
+      openDrawerBtnMobile.setAttribute("aria-expanded", "false");
+
+      document.body.style.overflow = "";
+
+      setTimeout(() => {
+        drawerBackdrop.hidden = true;
+      }, 240);
+    }
+
+    /* =========================================
+       9) RENDER HELPERS
+    ========================================== */
+    function updateMetaUI() {
+      const savedCount = appState.favorites.length;
+      const historyCount = appState.history.length;
+      const moodLabel = formatMoodLabel(appState.currentMood);
+
+      currentMoodLabel.textContent = moodLabel;
+      drawerCurrentMoodEl.textContent = moodLabel;
+      currentMoodStatEl.textContent = moodLabel;
+
+      favoritesCountEl.textContent = savedCount;
+      mobileFavoritesCountEl.textContent = savedCount;
+      drawerFavoritesCountEl.textContent = savedCount;
+      savedCountStatEl.textContent = savedCount;
+
+      generatedCountEl.textContent = appState.generatedCount;
+      historyCountEl.textContent = historyCount;
+    }
+
+    function updateSaveButtonState() {
+      const hasCompliment = isRealCompliment(appState.currentCompliment);
+
+      if (!hasCompliment) {
+        saveBtn.textContent = "♡ Save Favorite";
+        saveBtn.classList.remove("saved");
+        saveBtn.disabled = false;
+        return;
+      }
+
+      const alreadySaved = isCurrentComplimentSaved();
+
+      if (alreadySaved) {
+        saveBtn.textContent = "♥ Saved";
+        saveBtn.classList.add("saved");
+      } else {
+        saveBtn.textContent = "♡ Save Favorite";
+        saveBtn.classList.remove("saved");
+      }
+    }
+
+    function renderFavorites() {
+      favoritesList.innerHTML = "";
+
+      if (appState.favorites.length === 0) {
+        favoritesEmpty.style.display = "block";
+        clearFavoritesBtn.disabled = true;
+        clearFavoritesBtn.style.opacity = "0.6";
+        updateMetaUI();
+        updateSaveButtonState();
+        return;
+      }
+
+      favoritesEmpty.style.display = "none";
+      clearFavoritesBtn.disabled = false;
+      clearFavoritesBtn.style.opacity = "1";
+
+      appState.favorites.forEach((favorite, index) => {
+        const item = document.createElement("li");
+        item.className = "favorite-item";
+
+        const content = document.createElement("div");
+        content.className = "favorite-content";
+
+        const text = document.createElement("p");
+        text.className = "favorite-text";
+        text.textContent = favorite.text;
+
+        const mood = document.createElement("span");
+        mood.className = "favorite-mood";
+        mood.textContent = formatMoodLabel(favorite.mood);
+
+        content.appendChild(text);
+        content.appendChild(mood);
+
+        const actions = document.createElement("div");
+        actions.className = "favorite-actions";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "favorite-action-btn";
+        copyBtn.type = "button";
+        copyBtn.title = "Copy favorite compliment";
+        copyBtn.setAttribute("aria-label", "Copy saved compliment");
+        copyBtn.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" width="18" height="18" aria-hidden="true">
+            <path d="M9 9.75A2.25 2.25 0 0 1 11.25 7.5h6A2.25 2.25 0 0 1 19.5 9.75v8.25a2.25 2.25 0 0 1-2.25 2.25h-6A2.25 2.25 0 0 1 9 18V9.75Z" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M14.25 7.5V6A2.25 2.25 0 0 0 12 3.75H6A2.25 2.25 0 0 0 3.75 6v8.25A2.25 2.25 0 0 0 6 16.5h1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        `;
+
+        copyBtn.addEventListener("click", () => {
+          copyTextToClipboard(favorite.text, "Copied favorite", "Saved compliment copied to clipboard.");
+        });
+
+        const removeBtn = document.createElement("button");
+        removeBtn.className = "favorite-remove";
+        removeBtn.type = "button";
+        removeBtn.title = "Remove favorite";
+        removeBtn.setAttribute("aria-label", "Remove saved compliment");
+        removeBtn.textContent = "✕";
+
+        removeBtn.addEventListener("click", () => {
+          removeFavorite(index);
+        });
+
+        actions.appendChild(copyBtn);
+        actions.appendChild(removeBtn);
+
+        item.appendChild(content);
+        item.appendChild(actions);
+
+        favoritesList.appendChild(item);
+      });
+
+      updateMetaUI();
+      updateSaveButtonState();
+    }
+
+    function updateComplimentText(text) {
+      complimentEl.classList.add("is-changing");
+
+      window.setTimeout(() => {
+        complimentEl.textContent = text;
+        complimentEl.classList.remove("is-changing");
+      }, 180);
+    }
+
+    /* =========================================
+       10) COMPLIMENT GENERATION
+    ========================================== */
+    function generateCompliment() {
+      const availableCompliments = getFilteredCompliments();
+
+      if (!availableCompliments.length) {
+        appState.currentCompliment = {
+          mood: appState.currentMood,
+          text: "No compliments found for this mood yet."
+        };
+        updateComplimentText(appState.currentCompliment.text);
+        updateSaveButtonState();
+        return;
+      }
+
+      let randomItem;
+
+      do {
+        randomItem = availableCompliments[Math.floor(Math.random() * availableCompliments.length)];
+      } while (
+        availableCompliments.length > 1 &&
+        randomItem.text === appState.previousComplimentText
+      );
+
+      appState.currentCompliment = randomItem;
+      appState.previousComplimentText = randomItem.text;
+
+      // update counters/history
+      appState.generatedCount += 1;
+      appState.history.unshift(randomItem.text);
+
+      // keep history from growing forever
+      if (appState.history.length > 50) {
+        appState.history = appState.history.slice(0, 50);
+      }
+
+      saveGeneratedCountToStorage();
+      saveHistoryToStorage();
+
+      updateComplimentText(randomItem.text);
+      updateMetaUI();
+      updateSaveButtonState();
+    }
+
+    /* =========================================
+       11) FAVORITES LOGIC
+    ========================================== */
+    function saveFavorite() {
+      if (!isRealCompliment(appState.currentCompliment)) {
+        showToast({
+          title: "Nothing to save yet",
+          message: "Generate a compliment first, then save your favorite.",
+          type: "error"
+        });
+        return;
+      }
+
+      const alreadySaved = isCurrentComplimentSaved();
+
+      if (alreadySaved) {
+        showToast({
+          title: "Already saved",
+          message: "That compliment is already in your favorites."
+        });
+        return;
+      }
+
+      appState.favorites.unshift({
+        id: createUniqueId(),
+        mood: appState.currentCompliment.mood,
+        text: appState.currentCompliment.text
+      });
+
+      saveFavoritesToStorage();
+      renderFavorites();
+
+      showToast({
+        title: "Saved to favorites",
+        message: "Your compliment has been added to the favorites drawer.",
+        type: "success"
+      });
+    }
+
+    function removeFavorite(index) {
+      const removed = appState.favorites[index];
+      appState.favorites.splice(index, 1);
+      saveFavoritesToStorage();
+      renderFavorites();
+
+      showToast({
+        title: "Removed favorite",
+        message: removed ? "The compliment was removed from your saved list." : "Favorite removed."
+      });
+    }
+
+    function clearAllFavorites() {
+      if (appState.favorites.length === 0) {
+        showToast({
+          title: "No favorites to clear",
+          message: "Save a compliment first to build your list."
+        });
+        return;
+      }
+
+      const confirmed = window.confirm("Clear all saved favorites?");
+      if (!confirmed) return;
+
+      appState.favorites = [];
+      saveFavoritesToStorage();
+      renderFavorites();
+
+      showToast({
+        title: "Favorites cleared",
+        message: "Your saved compliments have been removed."
+      });
+    }
+
+    /* =========================================
+       12) COPY TO CLIPBOARD
+    ========================================== */
+    async function copyTextToClipboard(text, successTitle = "Copied", successMessage = "Compliment copied to clipboard.") {
+      if (!text) {
+        showToast({
+          title: "Nothing to copy",
+          message: "Generate a compliment first.",
+          type: "error"
+        });
+        return;
+      }
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          // fallback for older browsers
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.setAttribute("readonly", "");
+          textarea.style.position = "absolute";
+          textarea.style.left = "-9999px";
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand("copy");
+          textarea.remove();
+        }
+
+        showToast({
+          title: successTitle,
+          message: successMessage,
+          type: "success"
+        });
+      } catch (error) {
+        console.error("Clipboard copy failed:", error);
+        showToast({
+          title: "Copy failed",
+          message: "Your browser blocked the copy action.",
+          type: "error"
+        });
+      }
+    }
+
+    /* =========================================
+       13) FILTER / MOOD HANDLING
+    ========================================== */
+    function setMood(mood) {
+      appState.currentMood = mood;
+
+      filterButtons.forEach(button => {
+        button.classList.toggle("active", button.dataset.mood === mood);
+      });
+
+      updateMetaUI();
+      generateCompliment();
+    }
+
+    /* =========================================
+       14) EVENT LISTENERS
+    ========================================== */
+    generateBtn.addEventListener("click", generateCompliment);
+
+    saveBtn.addEventListener("click", saveFavorite);
+
+    copyBtn.addEventListener("click", () => {
+      const text = appState.currentCompliment?.text || "";
+      copyTextToClipboard(text, "Copied compliment", "Current compliment copied to clipboard.");
+    });
+
+    filterButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        setMood(button.dataset.mood);
+      });
+    });
+
+    openDrawerBtnDesktop.addEventListener("click", openDrawer);
+    openDrawerBtnMobile.addEventListener("click", openDrawer);
+    closeDrawerBtn.addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", closeDrawer);
+
+    clearFavoritesBtn.addEventListener("click", clearAllFavorites);
+
+    // keyboard support
+    document.addEventListener("keydown", event => {
+      // Space generates a new compliment unless focus is on a button/input area
+      const tag = document.activeElement?.tagName?.toLowerCase();
+      const isTypingContext = ["input", "textarea", "select", "button"].includes(tag);
+
+      if (event.key === "Escape" && appState.drawerOpen) {
+        closeDrawer();
+      }
+
+      if (event.code === "Space" && !isTypingContext) {
+        event.preventDefault();
+        generateCompliment();
+      }
+    });
+
+    /* =========================================
+       15) INITIALIZE APP
+    ========================================== */
+    function initApp() {
+      loadFromStorage();
+      renderFavorites();
+      updateMetaUI();
+      updateSaveButtonState();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
